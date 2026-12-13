@@ -1,14 +1,17 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Dhyan: Study Planner</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
 <meta name="theme-color" content="#0f766e">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'Bricolage Grotesque';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/bricolage-grotesque-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Bricolage Grotesque';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/bricolage-grotesque-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Bricolage Grotesque';font-weight:800;font-style:normal;font-display:swap;src:url(fonts/bricolage-grotesque-latin-800-normal.woff2) format('woff2')}
 :root{--bg:#f5f6f2;--card:#fff;--ink:#17262b;--mute:#66767b;--line:#dfe4df;--acc:#0f766e;--accbg:#d9f0ec;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#10191c;--card:#182428;--ink:#e8efee;--mute:#8da0a4;--line:#27373b;--acc:#2dd4bf;--accbg:#143a38;color-scheme:dark}}
-:root[data-theme="light"]{--bg:#f5f6f2;--card:#fff;--ink:#17262b;--mute:#66767b;--line:#dfe4df;--acc:#0f766e;--accbg:#d9f0ec;color-scheme:light}:root[data-theme="dark"]{--bg:#10191c;--card:#182428;--ink:#e8efee;--mute:#8da0a4;--line:#27373b;--acc:#2dd4bf;--accbg:#143a38;color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Bricolage Grotesque',system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(70px + env(safe-area-inset-bottom))}
+:root[data-theme="light"]{--bg:#f5f6f2;--card:#fff;--ink:#17262b;--mute:#66767b;--line:#dfe4df;--acc:#0f766e;--accbg:#d9f0ec;color-scheme:light}:root[data-theme="dark"]{--bg:#10191c;--card:#182428;--ink:#e8efee;--mute:#8da0a4;--line:#27373b;--acc:#2dd4bf;--accbg:#143a38;color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Bricolage Grotesque',system-ui,sans-serif;padding:max(env(safe-area-inset-top),var(--safe-area-inset-top,0px)) 0 calc(84px + max(env(safe-area-inset-bottom),var(--safe-area-inset-bottom,0px)))}
 main{max-width:680px;margin:0 auto;padding:16px}
 h1{font-size:28px;font-weight:800;margin:4px 0}h2{font-size:18px;margin:22px 0 8px}
 .mute{color:var(--mute);font-size:14px}.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}
@@ -25,7 +28,7 @@ input,select{background:var(--bg);border:1px solid var(--line);border-radius:8px
 .done .chk{background:var(--acc);border-color:var(--acc);color:var(--bg)}
 .t{flex:1;min-width:0}.tm{font-size:13px;color:var(--mute)}.now{box-shadow:0 0 0 2px var(--acc)}
 .ed{border:0;background:none;color:var(--mute);padding:6px}
-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:max(env(safe-area-inset-bottom),var(--safe-area-inset-bottom,0px))}
 nav button{flex:1;max-width:160px;border:0;border-radius:0;background:none;padding:14px 4px;color:var(--mute)}nav button.on{color:var(--acc);font-weight:800}
 .bars{display:flex;gap:4px;align-items:flex-end;height:100px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
 .bar{flex:1;background:var(--accbg);border-radius:4px;position:relative;height:100%}.bar i{position:absolute;bottom:0;left:0;right:0;background:var(--acc);border-radius:4px}
@@ -38,6 +41,41 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}.hide{dis
 .days{display:flex;gap:4px}.days label{margin:0;flex:1;text-align:center}.days input{display:none}.days span{display:block;padding:8px 0;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:14px;cursor:pointer}.days input:checked+span{background:var(--acc);color:var(--bg);border-color:var(--acc)}
 .tpl{display:block;width:100%;text-align:left;margin:8px 0;padding:14px}.tpl b{display:block}textarea{width:100%;min-height:80px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;color:inherit}
 .foc button{flex:1;padding:8px 0}.foc .on{background:var(--acc);color:var(--bg);border-color:var(--acc)}input[type=color]{width:44px;height:38px;padding:2px;flex:none}.note{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0}
+
+/* ===== App feel ===== */
+html{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+input,textarea,select{-webkit-user-select:text;user-select:text}
+button{transition:transform .12s ease,background .2s,border-color .2s}button:active{transform:scale(.95)}
+.hero{background:linear-gradient(135deg,var(--accbg),var(--card) 75%);border-radius:22px;box-shadow:0 10px 28px -16px rgba(0,0,0,.45)}
+.task{border-radius:16px;box-shadow:0 3px 12px -8px rgba(0,0,0,.5);touch-action:pan-y;position:relative}
+.stat{border-radius:16px}.note{border-radius:14px}.tpl{border-radius:16px}
+.now{animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 2px var(--acc),0 0 0 0 transparent}50%{box-shadow:0 0 0 2px var(--acc),0 0 18px 2px color-mix(in srgb,var(--acc) 45%,transparent)}}
+.chip{display:inline-block;margin:4px 0;padding:2px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--acc);font-weight:600;font-size:13px}
+.chk{transition:background .2s,border-color .2s}
+.chk.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.28)}100%{transform:scale(1)}}
+.enter .task,.enter .stat,.enter .note,.enter .tpl,.enter .hero{animation:rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}
+.enter .stat:nth-child(2){animation-delay:.05s}.enter .stat:nth-child(3){animation-delay:.1s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.enter .ring .arc{animation:arc .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes arc{from{stroke-dasharray:0 264}}
+.enter .bar i{transform-origin:bottom;animation:growY .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*30ms)}
+@keyframes growY{from{transform:scaleY(0)}}
+.enter .pill i{transform-origin:left;animation:growX .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes growX{from{transform:scaleX(0)}}
+nav{background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;padding:9px 4px 10px;position:relative}
+nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
+nav button.on svg{transform:translateY(-2px) scale(1.12)}
+nav button.on::before{content:'';position:absolute;top:0;left:32%;right:32%;height:3px;border-radius:0 0 4px 4px;background:var(--acc)}
+dialog{max-height:90vh;overflow:auto}
+dialog[open]{animation:dlg .28s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{animation:fade .28s}
+@keyframes dlg{from{opacity:0;transform:translateY(26px) scale(.97)}}@keyframes fade{from{opacity:0}}
+.pt{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:99;animation:fly 1.1s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head><body>
 <main id="app"></main>
 <nav id="nav"></nav>
@@ -84,7 +122,7 @@ custom:{n:'Custom / something else',d:'Start from scratch and build your own',g:
 const uid=()=>Math.random().toString(36).slice(2,8),$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const key=d=>d.toLocaleDateString('en-CA'),parse=k=>new Date(k+'T00:00:00');
 let S=null;try{S=JSON.parse(localStorage.getItem('study.v2'))}catch(e){}
-const save=()=>{try{localStorage.setItem('study.v2',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('study.v2',JSON.stringify(S))}catch(e){}schedSoon()};
 function applyT(k){const T=TPL[k],a=[0,1,2,3,4,5,6],mp=l=>l.map(x=>({id:uid(),t:x[0],d:x[1],n:x[2],c:'s'+x[3],days:a.slice()}));
  const f=new Date();f.setDate(f.getDate()+30);
  const n={subs:T.s.map((n,i)=>({id:'s'+i,name:n,color:P[i%8]})),plans:{crunch:mp(T.c),reg:mp(T.r)},road:T.road.map(x=>[x[0],x[1],0]),goal:T.g};
@@ -94,17 +132,19 @@ const isC=k=>k<=S.end,pl=k=>isC(k)?S.plans.crunch:S.plans.reg;
 const tf=t=>{if(!S.h12)return t;const[h,m]=t.split(':').map(Number);return((h+11)%12+1)+':'+String(m).padStart(2,'0')+(h<12?' am':' pm')};
 const planFor=k=>pl(k).filter(t=>t.date?t.date===k:t.days.includes(parse(k).getDay())).sort((a,b)=>a.t.localeCompare(b.t));
 const stat=k=>{const p=planFor(k),dn=S.done[k]||{},x=p.filter(t=>dn[t.id]);return{n:p.length,k:x.length,min:x.reduce((a,t)=>a+t.d,0),pct:p.length?x.length/p.length:0}};
-let tab='today',view=key(new Date()),editing=null;
+let tab='today',view=key(new Date()),editing=null,ENTER=true;
+const greet=()=>{const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'};
+function streakN(){let n=0;for(let i=0;i<400;i++){const d=new Date();d.setDate(d.getDate()-i);const x=stat(key(d));if(x.n&&x.pct>=.7)n++;else if(i>0)break}return n}
 const fmt=m=>(m/60).toFixed(1).replace('.0','')+'h';
-function ring(p){const r=42,c=2*Math.PI*r;return`<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--acc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 50 50)"/><text x="50" y="58" text-anchor="middle">${Math.round(p*100)}%</text></svg>`}
+function ring(p){const r=42,c=2*Math.PI*r;return`<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="50" cy="50" r="${r}" fill="none" class="arc" stroke="var(--acc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 50 50)"/><text x="50" y="58" text-anchor="middle">${Math.round(p*100)}%</text></svg>`}
 function setup(){return`<div style="font-weight:800;color:var(--acc);font-size:20px">Dhyan</div><h1>Who is this planner for?</h1><p class="mute">Pick a starting point. Every task, subject and time can be changed afterwards.</p>`+Object.keys(TPL).map(k=>`<button class="tpl" onclick="applyT('${k}')"><b>${TPL[k].n}</b><span class="mute">${TPL[k].d}</span></button>`).join('')}
 function today(){const p=planFor(view),dn=S.done[view]||{},st=stat(view),isT=view===key(new Date()),nowM=new Date().getHours()*60+new Date().getMinutes(),d=parse(view),nt=S.notes[view]||{};
  const dl=S.exam?Math.ceil((parse(S.exam)-parse(key(new Date())))/864e5):null;
- return`<div style="font-weight:800;color:var(--acc);font-size:14px;text-align:center">Dhyan</div><div class="row sp"><button onclick="go(-1)" aria-label="Previous day">‹</button><div style="text-align:center"><h1>${isT?'Today':d.toLocaleDateString('en-IN',{weekday:'long'})}</h1><div class="mute">${d.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})} · ${isC(view)?'crunch':'regular'} plan</div></div><button onclick="go(1)" aria-label="Next day">›</button></div>
- <div class="hero">${ring(st.pct)}<div><b style="font-size:20px">${st.k} of ${st.n} done</b><div class="mute">${fmt(st.min)} studied · ${fmt(p.reduce((a,t)=>a+t.d,0))} planned</div>${dl!==null&&dl>=0?`<div style="color:var(--acc);font-weight:600">${dl} days to ${esc(S.goal)}</div>`:''}${st.n&&st.k===st.n?'<div style="color:var(--acc);font-weight:600">Day complete. Nice work.</div>':''}</div></div>
- ${p.map(t=>{const[h,m]=t.t.split(':').map(Number),s=h*60+m,cur=isT&&nowM>=s&&nowM<s+t.d,e=s+t.d,end=String(Math.floor(e/60)%24).padStart(2,'0')+':'+String(e%60).padStart(2,'0'),sb=sub(t.c);
- return`<div class="task ${dn[t.id]?'done':''} ${cur?'now':''}" style="--c:${sb.color}"><button class="chk" onclick="tog('${t.id}')" aria-label="Mark done">${dn[t.id]?'✓':''}</button><div class="t"><div>${esc(t.n)}</div>${t.x?`<div class="mute" style="font-size:13px">${esc(t.x)}</div>`:''}<div class="tm">${tf(t.t)}–${tf(end)} · ${t.d} min · ${esc(sb.name)}${cur?' · now':''}</div></div><button class="ed" onclick="edit('${t.id}')" aria-label="Edit task">✎</button></div>`}).join('')||'<p class="mute">Nothing planned for this day. Add a task or enjoy the rest.</p>'}
- <div class="row" style="margin-top:12px"><button class="p" onclick="edit()">+ Add task</button>${isT?'':'<button onclick="view=key(new Date());render()">Back to today</button>'}</div>
+ return`<div style="font-weight:800;color:var(--acc);font-size:14px;text-align:center">Dhyan${isT?' · '+greet():''}</div><div class="row sp"><button onclick="go(-1)" aria-label="Previous day">‹</button><div style="text-align:center"><h1>${isT?'Today':d.toLocaleDateString('en-IN',{weekday:'long'})}</h1><div class="mute">${d.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})} · ${isC(view)?'crunch':'regular'} plan</div></div><button onclick="go(1)" aria-label="Next day">›</button></div>
+ <div class="hero">${ring(st.pct)}<div><b style="font-size:20px">${st.k} of ${st.n} done</b>${streakN()>0?`<div class="chip">🔥 ${streakN()} day streak</div>`:''}<div class="mute">${fmt(st.min)} studied · ${fmt(p.reduce((a,t)=>a+t.d,0))} planned</div>${dl!==null&&dl>=0?`<div style="color:var(--acc);font-weight:600">${dl} days to ${esc(S.goal)}</div>`:''}${st.n&&st.k===st.n?'<div style="color:var(--acc);font-weight:600">Day complete. Nice work.</div>':''}</div></div>
+ ${p.map((t,ti)=>{const[h,m]=t.t.split(':').map(Number),s=h*60+m,cur=isT&&nowM>=s&&nowM<s+t.d,e=s+t.d,end=String(Math.floor(e/60)%24).padStart(2,'0')+':'+String(e%60).padStart(2,'0'),sb=sub(t.c);
+ return`<div class="task ${dn[t.id]?'done':''} ${cur?'now':''}" data-id="${t.id}" style="--c:${sb.color};--i:${ti+1}"><button class="chk" onclick="tog('${t.id}')" aria-label="Mark done">${dn[t.id]?'✓':''}</button><div class="t"><div>${esc(t.n)}</div>${t.x?`<div class="mute" style="font-size:13px">${esc(t.x)}</div>`:''}<div class="tm">${tf(t.t)}–${tf(end)} · ${t.d} min · ${esc(sb.name)}${cur?' · now':''}</div></div><button class="ed" onclick="edit('${t.id}')" aria-label="Edit task">✎</button></div>`}).join('')||'<p class="mute">Nothing planned for this day. Add a task or enjoy the rest.</p>'}
+ ${p.length?'<p class="mute" style="text-align:center;margin:10px 0 0;font-size:13px">Tip: swipe a task right to mark it done</p>':''}<div class="row" style="margin-top:12px"><button class="p" onclick="edit()">+ Add task</button>${isT?'':'<button onclick="view=key(new Date());ENTER=true;render()">Back to today</button>'}</div>
  <h2>How did the day go?</h2><div class="row foc" style="margin-bottom:8px">${[1,2,3,4,5].map(n=>`<button class="${nt.f===n?'on':''}" onclick="setF(${n})" aria-label="Focus ${n} of 5">${n}</button>`).join('')}</div><div class="mute" style="margin-bottom:6px">Focus rating, 1 (scattered) to 5 (locked in)</div>
  <textarea placeholder="What did you learn? What was hard? What's next?" onchange="setN(this.value)">${esc(nt.x||'')}</textarea>`}
 function progress(){const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(key(d))}
@@ -114,7 +154,7 @@ function progress(){const days=[];for(let i=13;i>=0;i--){const d=new Date();d.se
  const w7={};days.slice(7).forEach(k=>planFor(k).forEach(t=>{if((S.done[k]||{})[t.id])w7[t.c]=(w7[t.c]||0)+t.d}));
  const ns=days.slice().reverse().filter(k=>S.notes[k]&&(S.notes[k].x||S.notes[k].f));
  return`<h1>Progress</h1><div class="stats"><div class="stat"><b>${streak}</b><span class="mute">day streak (70%+)</span></div><div class="stat"><b>${fmt(wk)}</b><span class="mute">last 7 days</span></div><div class="stat"><b>${fmt(tot)}</b><span class="mute">all time</span></div></div>
- <h2>Last 14 days</h2><div class="bars">${days.map(k=>`<div class="bar" title="${k}"><i style="height:${stat(k).pct*100}%"></i></div>`).join('')}</div>
+ <h2>Last 14 days</h2><div class="bars">${days.map((k,j)=>`<div class="bar" title="${k}"><i style="height:${stat(k).pct*100}%;--i:${j}"></i></div>`).join('')}</div>
  ${S.subs.some(s=>s.goal)?`<h2>This week vs goal</h2>`+S.subs.filter(s=>s.goal).map(c=>`<div class="row sp"><span>${esc(c.name)}</span><span class="mute">${fmt(w7[c.id]||0)} of ${c.goal}h</span></div><div class="pill" style="--c:${c.color}"><i style="width:${Math.min(100,(w7[c.id]||0)/(c.goal*60)*100)}%"></i></div>`).join(''):''}
  <h2>Time by subject</h2>${S.subs.map(c=>`<div class="row sp"><span>${esc(c.name)}</span><span class="mute">${fmt(byC[c.id]||0)}</span></div><div class="pill" style="--c:${c.color}"><i style="width:${(byC[c.id]||0)/mx*100}%"></i></div>`).join('')}
  <h2>Your notes</h2>${ns.map(k=>{const n=S.notes[k];return`<div class="note"><div class="mute">${parse(k).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}${n.f?' · focus '+n.f+'/5':''}</div>${esc(n.x||'')}</div>`}).join('')||'<p class="mute">Notes you write on the Today screen show up here.</p>'}`}
@@ -125,20 +165,25 @@ function settings(){return`<h1>Settings</h1>
  <h2>Subjects</h2><p class="mute">The number box sets a weekly goal in hours, shown on the Progress screen.</p>${S.subs.map((s,i)=>`<div class="row" style="margin:6px 0"><input type="color" value="${s.color}" onchange="S.subs[${i}].color=this.value;save()"><input value="${esc(s.name)}" onchange="S.subs[${i}].name=this.value;save()"><input type="number" min="0" step="1" value="${s.goal||''}" placeholder="h/wk" title="Weekly goal in hours" style="width:78px;flex:none" onchange="S.subs[${i}].goal=+this.value;save()"><button class="ed" onclick="S.subs.splice(${i},1);save();render()" aria-label="Remove subject">✕</button></div>`).join('')}<button onclick="S.subs.push({id:uid(),name:'New subject',color:P[S.subs.length%8]});save();render()">+ Add subject</button>
  <h2>Plans</h2><p class="mute">Use the crunch plan for holidays or full-time study stretches, and the regular plan for busy days. The crunch plan runs until:</p><input type="date" value="${S.end}" onchange="S.end=this.value;save();render()">
  <h2>Appearance</h2><label>Theme</label><select onchange="S.theme=this.value;save();render()">${[['auto','Match my device'],['light','Light'],['dark','Dark']].map(([v,l])=>`<option value="${v}" ${(S.theme||'auto')===v?'selected':''}>${l}</option>`).join('')}</select><label>Accent color</label><div class="row"><input type="color" value="${S.accent||'#0f766e'}" onchange="S.accent=this.value;save();render()" style="width:60px"><button onclick="S.accent='';save();render()">Reset</button></div><label>Time format</label><select onchange="S.h12=this.value==='1';save();render()"><option value="0" ${S.h12?'':'selected'}>24-hour</option><option value="1" ${S.h12?'selected':''}>12-hour (am/pm)</option></select>
- <h2>Reminders</h2><p class="mute">Alerts before each task, plus an evening nudge if tasks are unfinished. They work while the app is open or running in the background.</p>
- <div class="row"><button class="p" onclick="toggleRemind()">${S.remind?'Turn reminders off':'Turn reminders on'}</button><span class="mute">${S.remind?'On':'Off'}</span></div>
+ <h2>Reminders</h2>${CAPN?'<p class="mute">Alerts before each task, plus an evening nudge if tasks are unfinished. Reminders are scheduled on your phone, so they arrive even when Dhyan is closed. They are refreshed every time you open the app (14 days ahead).</p>':'<p class="mute">Alerts before each task, plus an evening nudge if tasks are unfinished. In the browser they only work while the page is open. Install the Android app for reminders that work when it is closed.</p>'}
+ <div class="row"><button class="p" onclick="toggleRemind()">${S.remind?'Turn reminders off':'Turn reminders on'}</button><span class="mute">${S.remind?'On':'Off'}</span>${CAPN&&S.remind?'<button onclick="testNotif()">Send test</button>':''}</div>${CAPN?'<p class="mute" style="font-size:13px">If reminders are late on Xiaomi, Realme, Oppo, Vivo or OnePlus phones, set Dhyan to "No restrictions" under Battery in Android app settings, and allow Autostart.</p>':''}
  <label>Remind me</label><select onchange="S.lead=+this.value;save()">${[0,5,10,15].map(n=>`<option value="${n}" ${S.lead===n?'selected':''}>${n?n+' minutes before':'At start time'}</option>`).join('')}</select>
  <label>Evening nudge time</label><input type="time" value="${S.nudge}" onchange="S.nudge=this.value;save()">
  <h2>Templates</h2><p class="mute">Switching replaces your tasks, subjects and roadmap. Your progress history stays.</p><select onchange="if(this.value&&confirm('Replace your current plan with this template?'))applyT(this.value);this.value=''"><option value="">Choose a template...</option>${Object.keys(TPL).map(k=>`<option value="${k}">${TPL[k].n}</option>`).join('')}</select>
  <h2>Your data</h2><div class="row"><button onclick="exp()">Export backup</button><button onclick="$('#imp').click()">Import</button><button onclick="if(confirm('Delete everything?')){localStorage.removeItem('study.v2');location.reload()}">Reset</button></div><input type="file" id="imp" class="hide" accept=".json" onchange="imp(this.files[0])">
  <p class="mute">Data is stored on this device. Export and import to move it between phone and laptop.</p>`}
-function applyLook(){if(!S)return;const r=document.documentElement,t=S.theme||'auto';if(t==='auto')r.removeAttribute('data-theme');else r.dataset.theme=t;if(S.accent){r.style.setProperty('--acc',S.accent);r.style.setProperty('--accbg','color-mix(in srgb,'+S.accent+' 18%,var(--card))')}else{r.style.removeProperty('--acc');r.style.removeProperty('--accbg')}}
+function applyLook(){if(!S)return;const r=document.documentElement,t=S.theme||'auto';if(t==='auto')r.removeAttribute('data-theme');else r.dataset.theme=t;if(S.accent){r.style.setProperty('--acc',S.accent);r.style.setProperty('--accbg','color-mix(in srgb,'+S.accent+' 18%,var(--card))')}else{r.style.removeProperty('--acc');r.style.removeProperty('--accbg')}sysBars()}
 function render(){applyLook();if(!S){$('#app').innerHTML=setup();$('#nav').innerHTML='';return}
  $('#app').innerHTML={today,progress,roadmap,settings}[tab]();
- $('#nav').innerHTML=[['today','Today'],['progress','Progress'],['roadmap','Roadmap'],['settings','Settings']].map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="tab='${k}';render()">${l}</button>`).join('')}
-function go(n){const d=parse(view);d.setDate(d.getDate()+n);view=key(d);render()}
-function tog(id){(S.done[view]=S.done[view]||{})[id]=!S.done[view][id];save();render()}
-function setF(n){const o=S.notes[view]=S.notes[view]||{};o.f=o.f===n?0:n;save();render()}
+ const IC={"today": "<path d=\"M8 2v4M16 2v4M3 9h18\"/><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"3\"/><path d=\"M8 15l3 3 5-6\"/>", "progress": "<path d=\"M4 20V11M10 20V4M16 20v-7M22 20H2\"/>", "roadmap": "<circle cx=\"6\" cy=\"6\" r=\"2.5\"/><circle cx=\"18\" cy=\"18\" r=\"2.5\"/><path d=\"M8.5 6H15a3 3 0 010 6H9a3 3 0 000 6h6.5\"/>", "settings": "<path d=\"M4 7h10M18 7h2M4 17h2M10 17h10\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"8\" cy=\"17\" r=\"2\"/>"};
+ $('#nav').innerHTML=[['today','Today'],['progress','Progress'],['roadmap','Roadmap'],['settings','Settings']].map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="goTab('${k}')" aria-label="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${l}</button>`).join('');
+ const A=$('#app');clearTimeout(render.t);if(ENTER){A.classList.add('enter');ENTER=false;render.t=setTimeout(()=>A.classList.remove('enter'),1100)}else A.classList.remove('enter')}
+function goTab(k){if(tab===k)return;hap('sel');tab=k;ENTER=true;render();window.scrollTo(0,0)}
+function go(n){hap('sel');const d=parse(view);d.setDate(d.getDate()+n);view=key(d);ENTER=true;render()}
+function tog(id){const was=!!(S.done[view]||{})[id];(S.done[view]=S.done[view]||{})[id]=!was;save();render();
+ if(!was){const b=document.querySelector('.task[data-id="'+id+'"] .chk');if(b)b.classList.add('pop');const st=stat(view);if(st.n&&st.k===st.n){hap('ok');burst()}else hap('tap')}else hap('sel')}
+function burst(){const cs=P.concat([getComputedStyle(document.documentElement).getPropertyValue('--acc')||'#0f766e']);for(let i=0;i<36;i++){const e=document.createElement('i'),a=Math.random()*Math.PI*2,d=110+Math.random()*190;e.className='pt';e.style.cssText=`left:50%;top:36%;background:${cs[i%cs.length]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d+140}px;--r:${Math.random()*720-360}deg`;document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}}
+function setF(n){hap('sel');const o=S.notes[view]=S.notes[view]||{};o.f=o.f===n?0:n;save();render()}
 function setN(v){(S.notes[view]=S.notes[view]||{}).x=v;save()}
 function addTopic(){const t=$('#nt').value.trim();if(!t)return;S.road.push([$('#nm').value.trim()||'Later',t,0]);save();render()}
 function edit(id){editing=id?pl(view).find(t=>t.id===id):null;const t=editing||{t:'18:00',d:60,n:'',c:S.subs[0]?S.subs[0].id:'',days:[0,1,2,3,4,5,6]};
@@ -152,17 +197,69 @@ $('#f').addEventListener('submit',e=>{if(e.submitter&&e.submitter.value!=='ok')r
  if(editing)Object.assign(editing,v);else pl(view).push({id:uid(),...v});save();render()});
 $('#fDup').onclick=()=>{pl(view).push({...editing,id:uid(),n:editing.n+' (copy)'});save();$('#dlg').close();render()};
 $('#fDel').onclick=()=>{const p=pl(view);p.splice(p.indexOf(editing),1);save();$('#dlg').close();render()};
-function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='study-backup.json';a.click()}
+async function exp(){const json=JSON.stringify(S);
+ if(CAPN){try{const FS=PL('Filesystem'),SH=PL('Share');await FS.writeFile({path:'dhyan-backup.json',data:json,directory:'CACHE',encoding:'utf8'});const u=await FS.getUri({path:'dhyan-backup.json',directory:'CACHE'});await SH.share({title:'Dhyan backup',files:[u.uri],dialogTitle:'Save your Dhyan backup'})}catch(e){if(!/cancel/i.test(String(e&&e.message||e)))alert('Could not export: '+(e&&e.message||e))}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download='study-backup.json';a.click()}
 function imp(f){if(!f)return;f.text().then(t=>{try{const x=JSON.parse(t);if(!x.plans||!x.subs)throw 0;S=x;save();render()}catch(e){alert('That file is not a valid backup.')}})}
+/* ===== Native bridge (Capacitor) ===== */
+const CAPN=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const _pl={},PL=n=>{if(!CAPN)return null;try{return _pl[n]||(_pl[n]=Capacitor.registerPlugin(n))}catch(e){return null}};
+function hap(k){try{const H=PL('Haptics');if(H){if(k==='ok')H.notification({type:'SUCCESS'});else H.impact({style:k==='tap'?'MEDIUM':'LIGHT'})}else if(navigator.vibrate)navigator.vibrate(k==='ok'?[20,40,20]:k==='tap'?15:8)}catch(e){}}
+function sysBars(){const B=PL('SystemBars');if(!B)return;try{const t=document.documentElement.dataset.theme,dark=t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches);B.setStyle({style:dark?'DARK':'LIGHT'})}catch(e){}}
+const CH='dhyan-reminders',nid=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>1)||1};
+async function nativeSetup(){const LN=PL('LocalNotifications');if(!LN)return false;
+ let p=await LN.checkPermissions();if(p.display!=='granted')p=await LN.requestPermissions();if(p.display!=='granted')return false;
+ try{await LN.createChannel({id:CH,name:'Study reminders',description:'Reminders before each study task',importance:4,visibility:1,vibration:true,lights:true,lightColor:'#0f766e'})}catch(e){}
+ try{await LN.registerActionTypes({types:[{id:'TASK',actions:[{id:'done',title:'Mark done'}]}]})}catch(e){}
+ try{const x=await LN.checkExactNotificationSetting();if(x.exact_alarm!=='granted'&&!S.exactAsked){S.exactAsked=1;save();if(confirm('For reminders that arrive exactly on time, allow "Alarms & reminders" for Dhyan on the next screen.'))await LN.changeExactNotificationSetting()}}catch(e){}
+ return true}
+let schedBusy=false,schedAgain=false,schedT=null;
+function schedSoon(){if(!CAPN||!S||!S.remind)return;clearTimeout(schedT);schedT=setTimeout(sched,700)}
+async function sched(){const LN=PL('LocalNotifications');if(!LN||!S||!S.remind)return;
+ if(schedBusy){schedAgain=true;return}schedBusy=true;
+ try{const now=new Date(),M=new Map(),lead=S.lead||0;
+  for(let i=0;i<14;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i),k=key(d),dn=S.done[k]||{},p=planFor(k);
+   p.forEach(t=>{if(t.r===false||dn[t.id])return;const[h,m]=t.t.split(':').map(Number),at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m-lead,0);if(at<=now)return;const id=nid(k+t.id);
+    M.set(id,{id,title:(lead?'Starts soon: ':'Time to study: ')+t.n,body:t.d+' min · '+sub(t.c).name,schedule:{at,allowWhileIdle:true},channelId:CH,actionTypeId:'TASK',extra:{day:k,tid:t.id}})});
+   const left=p.filter(t=>!dn[t.id]).length,[nh,nm]=(S.nudge||'21:30').split(':').map(Number),at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),nh,nm,0);
+   if(left&&at>now){const id=nid(k+'nudge');M.set(id,{id,title:'Unfinished tasks',body:left+' task(s) left today. Finish strong.',schedule:{at,allowWhileIdle:true},channelId:CH,extra:{day:k}})}}
+  const pend=await LN.getPending();if(pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});
+  const list=[...M.values()].sort((a,b)=>a.schedule.at-b.schedule.at).slice(0,400);if(list.length)await LN.schedule({notifications:list})
+ }catch(e){console.error('sched',e)}
+ schedBusy=false;if(schedAgain){schedAgain=false;sched()}}
+async function testNotif(){const LN=PL('LocalNotifications');if(!LN)return;if(!await nativeSetup()){alert('Notifications are blocked. Allow them in Android Settings > Apps > Dhyan > Notifications.');return}
+ try{await LN.schedule({notifications:[{id:7,title:'Dhyan test',body:'Reminders work. You can close the app now.',schedule:{at:new Date(Date.now()+8000),allowWhileIdle:true},channelId:CH}]});alert('A test reminder will arrive in about 8 seconds. Close the app to see it work in the background.')}catch(e){alert('Could not schedule: '+(e&&e.message||e))}}
+function nativeInit(){const LN=PL('LocalNotifications'),AP=PL('App');
+ if(LN){LN.addListener('localNotificationActionPerformed',a=>{const x=(a.notification&&a.notification.extra)||{};
+   if(a.actionId==='done'&&x.tid&&x.day&&S){(S.done[x.day]=S.done[x.day]||{})[x.tid]=true;save();hap('ok')}
+   if(S){view=x.day||key(new Date());tab='today';ENTER=true;render()}});
+  if(S&&S.remind)nativeSetup().then(ok=>{if(ok)sched()}).catch(()=>{})}
+ if(AP){AP.addListener('backButton',()=>{const dl=$('#dlg');if(dl&&dl.open){dl.close();return}
+   if(tab!=='today'){goTab('today');return}if(view!==key(new Date())){view=key(new Date());ENTER=true;render();return}AP.exitApp()});
+  AP.addListener('appStateChange',st=>{if(st.isActive){if(S&&tab==='today'&&!$('#dlg').open)render();schedSoon()}})}
+ try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',sysBars)}catch(e){}
+ sysBars()}
+/* swipe right on a task = mark done */
+(function(){let el=null,x0=0,y0=0,dx=0,lock=0,fired=false;const A=document.getElementById('app');
+ A.addEventListener('touchstart',e=>{el=e.target.closest('.task');if(!el)return;const t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;lock=0;fired=false;el.style.transition='none'},{passive:true});
+ A.addEventListener('touchmove',e=>{if(!el)return;const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;
+  if(!lock&&(Math.abs(dx)>10||Math.abs(dy)>10))lock=Math.abs(dx)>Math.abs(dy)*1.3?1:2;
+  if(lock===1&&dx>0){const m=Math.min(dx,150);el.style.transform='translateX('+m+'px)';el.style.opacity=String(1-m/380);if(dx>90&&!fired){fired=true;hap('sel')}}},{passive:true});
+ A.addEventListener('touchend',()=>{if(!el)return;const t=el,go=lock===1&&dx>90;t.style.transition='transform .22s ease,opacity .22s';t.style.transform='';t.style.opacity='';el=null;if(go)tog(t.dataset.id)},{passive:true});
+ A.addEventListener('touchcancel',()=>{if(el){el.style.transition='transform .22s ease,opacity .22s';el.style.transform='';el.style.opacity='';el=null}},{passive:true})})();
+/* ===== Browser-only reminders (used by the Vercel web version) ===== */
 async function notify(title,body,tag){try{const r=await navigator.serviceWorker.getRegistration();if(r)return r.showNotification(title,{body,tag,icon:'icon.svg'});new Notification(title,{body,icon:'icon.svg'})}catch(e){}}
-async function toggleRemind(){if(!S.remind){if(!('Notification' in window)){alert('This browser does not support notifications. On iPhone, add the app to your Home Screen first.');return}
- const p=await Notification.requestPermission();if(p!=='granted'){alert('Notifications are blocked. Allow them in your browser settings for this site.');return}S.remind=true;notify('Reminders are on','You will be reminded before tasks start.','t')}else S.remind=false;save();render()}
-function tick(){if(!S||!S.remind||!('Notification' in window)||Notification.permission!=='granted')return;const n=new Date(),k=key(n),m=n.getHours()*60+n.getMinutes(),dn=S.done[k]||{};
+async function toggleRemind(){
+ if(S.remind){S.remind=false;save();if(CAPN){try{const LN=PL('LocalNotifications'),pd=await LN.getPending();if(pd.notifications.length)await LN.cancel({notifications:pd.notifications.map(n=>({id:n.id}))})}catch(e){}}render();return}
+ if(CAPN){if(!await nativeSetup()){alert('Notifications are blocked. Allow them in Android Settings > Apps > Dhyan > Notifications.');return}S.remind=true;save();sched();hap('ok');render();return}
+ if(!('Notification' in window)){alert('This browser does not support notifications. On iPhone, add the app to your Home Screen first.');return}
+ const p=await Notification.requestPermission();if(p!=='granted'){alert('Notifications are blocked. Allow them in your browser settings for this site.');return}S.remind=true;notify('Reminders are on','You will be reminded before tasks start.','t');save();render()}
+function tick(){if(CAPN||!S||!S.remind||!('Notification' in window)||Notification.permission!=='granted')return;const n=new Date(),k=key(n),m=n.getHours()*60+n.getMinutes(),dn=S.done[k]||{};
  planFor(k).forEach(t=>{const[h,mm]=t.t.split(':').map(Number),s=h*60+mm-S.lead,id=k+t.id;if(t.r!==false&&!dn[t.id]&&m>=s&&m<s+10&&!S.seen[id]){S.seen[id]=1;notify((S.lead?'Starts soon: ':'Time to study: ')+t.n,t.d+' min · '+sub(t.c).name,id)}});
- const[nh,nm]=S.nudge.split(':').map(Number),nid=k+'nudge';if(m>=nh*60+nm&&m<nh*60+nm+10&&!S.seen[nid]){S.seen[nid]=1;const left=planFor(k).filter(t=>!dn[t.id]).length;if(left)notify('Unfinished tasks',left+' task(s) left today. Finish strong.',nid)}
+ const[nh,nm]=S.nudge.split(':').map(Number),nid2=k+'nudge';if(m>=nh*60+nm&&m<nh*60+nm+10&&!S.seen[nid2]){S.seen[nid2]=1;const left=planFor(k).filter(t=>!dn[t.id]).length;if(left)notify('Unfinished tasks',left+' task(s) left today. Finish strong.',nid2)}
  Object.keys(S.seen).slice(0,-200).forEach(x=>delete S.seen[x]);save()}
-setInterval(tick,20000);tick();
+if(!CAPN){setInterval(tick,20000);tick()}
 setInterval(()=>{if(S&&tab==='today'&&view===key(new Date())&&!$('#dlg').open&&document.activeElement.tagName!=='TEXTAREA')render()},60000);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-render();
+if(!CAPN&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();nativeInit();
 </script></body></html>

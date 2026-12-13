@@ -1,0 +1,11 @@
+{
+  "appId": "com.nikhil.dhyan",
+  "appName": "Dhyan",
+  "webDir": "www",
+  "android": { "backgroundColor": "#0f766e" },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_dhyan", "iconColor": "#0f766e" },
+    "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 700, "launchFadeOutDuration": 300, "backgroundColor": "#0f766e", "showSpinner": false },
+    "SystemBars": { "insetsHandling": "css", "initialViewportFitValueHint": "cover" }
+  }
+}
