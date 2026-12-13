@@ -203,7 +203,15 @@ async function exp(){const json=JSON.stringify(S);
 function imp(f){if(!f)return;f.text().then(t=>{try{const x=JSON.parse(t);if(!x.plans||!x.subs)throw 0;S=x;save();render()}catch(e){alert('That file is not a valid backup.')}})}
 /* ===== Native bridge (Capacitor) ===== */
 const CAPN=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
-const _pl={},PL=n=>{if(!CAPN)return null;try{return _pl[n]||(_pl[n]=Capacitor.registerPlugin(n))}catch(e){return null}};
+const _pl={},PL=n=>{if(!CAPN)return null;if(_pl[n])return _pl[n];
+ try{const C=window.Capacitor;
+  if(typeof C.registerPlugin==='function')return _pl[n]=C.registerPlugin(n);
+  /* This page does not load Capacitor's JS core, so talk to the native bridge directly */
+  return _pl[n]=new Proxy({},{get:(_,m)=>{
+   if(m==='then'||typeof m!=='string')return undefined;
+   if(m==='addListener')return(ev,cb)=>{let h=null;try{h=C.addListener(n,ev,cb)}catch(e){}return Promise.resolve(h||{remove:async()=>{}})};
+   return o=>C.nativePromise(n,m,o||{})}})
+ }catch(e){return null}};
 function hap(k){try{const H=PL('Haptics');if(H){if(k==='ok')H.notification({type:'SUCCESS'});else H.impact({style:k==='tap'?'MEDIUM':'LIGHT'})}else if(navigator.vibrate)navigator.vibrate(k==='ok'?[20,40,20]:k==='tap'?15:8)}catch(e){}}
 function sysBars(){const B=PL('SystemBars');if(!B)return;try{const t=document.documentElement.dataset.theme,dark=t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches);B.setStyle({style:dark?'DARK':'LIGHT'})}catch(e){}}
 const CH='dhyan-reminders',nid=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>1)||1};
