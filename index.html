@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dhyan: Study Planner</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#0f766e">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f6f2;--card:#fff;--ink:#17262b;--mute:#66767b;--line:#dfe4df;--acc:#0f766e;--accbg:#d9f0ec;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#10191c;--card:#182428;--ink:#e8efee;--mute:#8da0a4;--line:#27373b;--acc:#2dd4bf;--accbg:#143a38;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Bricolage Grotesque',system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(70px + env(safe-area-inset-bottom))}
+main{max-width:680px;margin:0 auto;padding:16px}
+h1{font-size:28px;font-weight:800;margin:4px 0}h2{font-size:18px;margin:22px 0 8px}
+.mute{color:var(--mute);font-size:14px}.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+button.p{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
+.hero{display:flex;gap:18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.ring{width:96px;height:96px;flex:none}.ring text{font-weight:800;font-size:22px;fill:var(--ink)}
+.task{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:12px;margin:8px 0}
+.task.done .t{text-decoration:line-through;color:var(--mute)}
+.chk{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);flex:none;padding:0;display:grid;place-items:center;font-size:17px;line-height:1}
+.done .chk{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.t{flex:1;min-width:0}.tm{font-size:13px;color:var(--mute)}.now{box-shadow:0 0 0 2px var(--acc)}
+.ed{border:0;background:none;color:var(--mute);padding:6px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:160px;border:0;border-radius:0;background:none;padding:14px 4px;color:var(--mute)}nav button.on{color:var(--acc);font-weight:800}
+.bars{display:flex;gap:4px;align-items:flex-end;height:100px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.bar{flex:1;background:var(--accbg);border-radius:4px;position:relative;height:100%}.bar i{position:absolute;bottom:0;left:0;right:0;background:var(--acc);border-radius:4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.stat b{font-size:24px;display:block}
+.pill{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0 10px}.pill i{display:block;height:100%;background:var(--c)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:min(92vw,380px)}dialog::backdrop{background:#0008}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}.hide{display:none}
+.topic{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.topic input{width:20px;height:20px}
+
+.days{display:flex;gap:4px}.days label{margin:0;flex:1;text-align:center}.days input{display:none}.days span{display:block;padding:8px 0;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:14px;cursor:pointer}.days input:checked+span{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.tpl{display:block;width:100%;text-align:left;margin:8px 0;padding:14px}.tpl b{display:block}textarea{width:100%;min-height:80px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;color:inherit}
+.foc button{flex:1;padding:8px 0}.foc .on{background:var(--acc);color:var(--bg);border-color:var(--acc)}input[type=color]{width:44px;height:38px;padding:2px;flex:none}.note{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0}
+</style></head><body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<dialog id="dlg"><form method="dialog" id="f">
+<h2 id="dt">Task</h2>
+<label>What will you do?</label><input id="fT" required>
+<label>Start time</label><input id="fTm" type="time" required>
+<label>Minutes</label><input id="fD" type="number" min="5" step="5" required>
+<label>Subject</label><select id="fC"></select>
+<label>Repeat on</label><div class="days" id="fDays"></div>
+<div class="row sp" style="margin-top:16px"><button type="button" id="fDel">Delete</button><div class="row"><button value="x">Cancel</button><button class="p" value="ok">Save</button></div></div>
+</form></dialog>
+<script>
+const P=['#3b82f6','#f59e0b','#10b981','#8b5cf6','#ec4899','#ef4444','#14b8a6','#64748b'],DL=['S','M','T','W','T','F','S'];
+const TPL={
+tech:{n:'Tech / internship prep',d:'DSA, Python, projects, new technologies',g:'Internship',e:'2026-12-31',s:['Python','DSA','Projects','Other tech','Revision'],
+ c:[['07:00',90,'Python: core concepts + practice',0],['09:00',120,"DSA: learn today's topic",1],['11:30',90,'DSA: solve 3-4 problems',1],['15:00',120,'Build your project',2],['17:30',60,'Git, SQL, web or other tech',3],['20:30',30,'Revise + plan tomorrow',4]],
+ r:[['18:00',90,'DSA practice',1],['19:30',60,'Python / new technology',3],['20:45',75,'Project work',2],['22:00',15,'Revise + plan tomorrow',4]],
+ road:[['Dec','Python basics, functions, OOP'],['Dec','Arrays, strings, hashing'],['Dec','Git + GitHub, first mini project'],['Jan','Recursion, sorting, searching'],['Jan','Linked list, stack, queue'],['Feb','Trees and graphs'],['Feb','Main project'],['Mar','Dynamic programming'],['Mar','Resume, mock interviews, apply']]},
+school:{n:'School student (Class 9-12)',d:'Maths, Science, languages, sample papers',g:'Board exams',s:['Maths','Science','English','Social Science','Revision'],
+ c:[['08:00',90,'Maths: concepts + practice',0],['10:00',90,'Science: chapter study',1],['12:00',60,'English: reading + writing',2],['16:00',90,'Social Science: notes + maps',3],['18:00',60,'Sample paper / previous year questions',4],['20:30',30,'Revise + plan tomorrow',4]],
+ r:[['17:30',60,'Homework + Maths practice',0],['18:45',45,'Science revision',1],['19:45',30,'Language / Social Science',3],['20:30',15,'Revise + plan tomorrow',4]],
+ road:[['Month 1','Maths chapters 1-4'],['Month 1','Science: Physics + Chemistry basics'],['Month 2','First pass of full syllabus'],['Month 3','Sample papers + weak topics'],['Month 3','Final revision']]},
+college:{n:'College student',d:'Lectures, assignments, exam prep',g:'Semester exams',s:['Lecture revision','Assignments','Self-study','Practice','Revision'],
+ c:[['09:00',120,'Self-study: hardest subject',2],['11:30',90,'Assignments / lab work',1],['15:00',90,'Practice problems or past papers',3],['17:30',60,'Revise lecture notes',0],['20:30',30,'Plan tomorrow',4]],
+ r:[['18:00',60,'Revise today\'s lectures',0],['19:15',60,'Assignments / self-study',1],['20:30',45,'Practice problems',3],['21:30',15,'Plan tomorrow',4]],
+ road:[['Start','Collect syllabus + exam dates'],['Midterm','Finish units 1-2 notes'],['Midterm','Submit assignments'],['Finals','Solve previous year papers'],['Finals','Full revision']]},
+neet:{n:'NEET aspirant',d:'Physics, Chemistry, Biology, mock tests',g:'NEET',s:['Physics','Chemistry','Biology','Tests & PYQs','Revision'],
+ c:[['06:00',120,'Biology: NCERT chapter + notes',2],['08:30',120,'Chemistry: concept + questions',1],['11:00',120,'Physics: concept + numericals',0],['15:00',120,'MCQ practice / PYQs',3],['17:30',60,'Biology diagrams + NCERT revision',2],['21:00',60,'Revise day + error notebook',4]],
+ r:[['05:30',60,'Biology',2],['18:00',90,'Physics / Chemistry (alternate)',0],['19:45',60,'MCQ practice',3],['21:00',30,'Revise + error notebook',4]],
+ road:[['Phase 1','Biology NCERT first read'],['Phase 1','Physics + Chemistry 11th concepts'],['Phase 2','12th syllabus complete'],['Phase 3','Weekly full-length tests'],['Phase 3','Revise error notebook']]},
+jee:{n:'JEE aspirant',d:'Physics, Chemistry, Maths, mock tests',g:'JEE',s:['Physics','Chemistry','Maths','Mocks & PYQs','Revision'],
+ c:[['06:00',120,'Maths: concept + problems',2],['08:30',120,'Physics: concept + numericals',0],['11:00',90,'Chemistry: concept + questions',1],['15:00',120,'PYQs / timed practice',3],['17:30',90,'Weak-topic practice',2],['21:00',45,'Revise formulas + error notebook',4]],
+ r:[['05:30',60,'Maths',2],['18:00',90,'Physics / Chemistry (alternate)',0],['19:45',60,'PYQs / timed practice',3],['21:00',30,'Revise + error notebook',4]],
+ road:[['Phase 1','Maths: algebra + calculus basics'],['Phase 1','Physics: mechanics'],['Phase 1','Chemistry basics'],['Phase 2','Complete syllabus'],['Phase 3','Mock tests'],['Phase 3','Formula sheet revision']]},
+upsc:{n:'UPSC aspirant',d:'GS subjects, current affairs, answer writing',g:'UPSC',s:['Polity & Governance','History & Culture','Geography & Environment','Economy','Current Affairs','Answer writing & Revision'],
+ c:[['06:00',120,'Polity / History (alternate)',0],['08:30',120,'Geography / Economy (alternate)',2],['11:00',90,'Newspaper + current affairs notes',4],['15:00',90,'Answer writing practice',5],['17:00',90,'Prelims MCQs / PYQs',5],['20:30',45,'Revise + plan tomorrow',5]],
+ r:[['05:30',90,'Static GS subject',0],['07:30',45,'Newspaper + current affairs',4],['19:00',90,'Optional / second subject',1],['20:45',30,'Answer writing / revision',5]],
+ road:[['Phase 1','NCERTs: History, Geography, Polity'],['Phase 1','Economy basics + newspaper habit'],['Phase 2','Optional subject syllabus'],['Phase 3','Prelims test series'],['Phase 3','Daily Mains answer writing']]},
+custom:{n:'Custom / something else',d:'Start from scratch and build your own',g:'My goal',s:['Subject 1','Subject 2','Subject 3'],c:[['18:00',60,'Study block (edit me)',0]],r:[['18:00',60,'Study block (edit me)',0]],road:[['Goal 1','My first milestone']]}};
+const uid=()=>Math.random().toString(36).slice(2,8),$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const key=d=>d.toLocaleDateString('en-CA'),parse=k=>new Date(k+'T00:00:00');
+let S=null;try{S=JSON.parse(localStorage.getItem('study.v2'))}catch(e){}
+const save=()=>{try{localStorage.setItem('study.v2',JSON.stringify(S))}catch(e){}};
+function applyT(k){const T=TPL[k],a=[0,1,2,3,4,5,6],mp=l=>l.map(x=>({id:uid(),t:x[0],d:x[1],n:x[2],c:'s'+x[3],days:a.slice()}));
+ const f=new Date();f.setDate(f.getDate()+30);
+ const n={subs:T.s.map((n,i)=>({id:'s'+i,name:n,color:P[i%8]})),plans:{crunch:mp(T.c),reg:mp(T.r)},road:T.road.map(x=>[x[0],x[1],0]),goal:T.g};
+ if(S)Object.assign(S,n);else S=Object.assign(n,{done:{},notes:{},exam:'',end:T.e||key(f),remind:false,nudge:'21:30',lead:0,seen:{}});save();tab='today';render()}
+const sub=id=>S.subs.find(s=>s.id===id)||{name:'Other',color:'#64748b'};
+const isC=k=>k<=S.end,pl=k=>isC(k)?S.plans.crunch:S.plans.reg;
+const planFor=k=>pl(k).filter(t=>t.days.includes(parse(k).getDay())).sort((a,b)=>a.t.localeCompare(b.t));
+const stat=k=>{const p=planFor(k),dn=S.done[k]||{},x=p.filter(t=>dn[t.id]);return{n:p.length,k:x.length,min:x.reduce((a,t)=>a+t.d,0),pct:p.length?x.length/p.length:0}};
+let tab='today',view=key(new Date()),editing=null;
+const fmt=m=>(m/60).toFixed(1).replace('.0','')+'h';
+function ring(p){const r=42,c=2*Math.PI*r;return`<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--acc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 50 50)"/><text x="50" y="58" text-anchor="middle">${Math.round(p*100)}%</text></svg>`}
+function setup(){return`<div style="font-weight:800;color:var(--acc);font-size:20px">Dhyan</div><h1>Who is this planner for?</h1><p class="mute">Pick a starting point. Every task, subject and time can be changed afterwards.</p>`+Object.keys(TPL).map(k=>`<button class="tpl" onclick="applyT('${k}')"><b>${TPL[k].n}</b><span class="mute">${TPL[k].d}</span></button>`).join('')}
+function today(){const p=planFor(view),dn=S.done[view]||{},st=stat(view),isT=view===key(new Date()),nowM=new Date().getHours()*60+new Date().getMinutes(),d=parse(view),nt=S.notes[view]||{};
+ const dl=S.exam?Math.ceil((parse(S.exam)-parse(key(new Date())))/864e5):null;
+ return`<div style="font-weight:800;color:var(--acc);font-size:14px;text-align:center">Dhyan</div><div class="row sp"><button onclick="go(-1)" aria-label="Previous day">‹</button><div style="text-align:center"><h1>${isT?'Today':d.toLocaleDateString('en-IN',{weekday:'long'})}</h1><div class="mute">${d.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})} · ${isC(view)?'crunch':'regular'} plan</div></div><button onclick="go(1)" aria-label="Next day">›</button></div>
+ <div class="hero">${ring(st.pct)}<div><b style="font-size:20px">${st.k} of ${st.n} done</b><div class="mute">${fmt(st.min)} studied · ${fmt(p.reduce((a,t)=>a+t.d,0))} planned</div>${dl!==null&&dl>=0?`<div style="color:var(--acc);font-weight:600">${dl} days to ${esc(S.goal)}</div>`:''}${st.n&&st.k===st.n?'<div style="color:var(--acc);font-weight:600">Day complete. Nice work.</div>':''}</div></div>
+ ${p.map(t=>{const[h,m]=t.t.split(':').map(Number),s=h*60+m,cur=isT&&nowM>=s&&nowM<s+t.d,e=s+t.d,end=String(Math.floor(e/60)%24).padStart(2,'0')+':'+String(e%60).padStart(2,'0'),sb=sub(t.c);
+ return`<div class="task ${dn[t.id]?'done':''} ${cur?'now':''}" style="--c:${sb.color}"><button class="chk" onclick="tog('${t.id}')" aria-label="Mark done">${dn[t.id]?'✓':''}</button><div class="t"><div>${esc(t.n)}</div><div class="tm">${t.t}–${end} · ${t.d} min · ${esc(sb.name)}${cur?' · now':''}</div></div><button class="ed" onclick="edit('${t.id}')" aria-label="Edit task">✎</button></div>`}).join('')||'<p class="mute">Nothing planned for this day. Add a task or enjoy the rest.</p>'}
+ <div class="row" style="margin-top:12px"><button class="p" onclick="edit()">+ Add task</button>${isT?'':'<button onclick="view=key(new Date());render()">Back to today</button>'}</div>
+ <h2>How did the day go?</h2><div class="row foc" style="margin-bottom:8px">${[1,2,3,4,5].map(n=>`<button class="${nt.f===n?'on':''}" onclick="setF(${n})" aria-label="Focus ${n} of 5">${n}</button>`).join('')}</div><div class="mute" style="margin-bottom:6px">Focus rating, 1 (scattered) to 5 (locked in)</div>
+ <textarea placeholder="What did you learn? What was hard? What's next?" onchange="setN(this.value)">${esc(nt.x||'')}</textarea>`}
+function progress(){const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(key(d))}
+ let streak=0;for(let i=0;i<400;i++){const d=new Date();d.setDate(d.getDate()-i);const s=stat(key(d));if(s.n&&s.pct>=.7)streak++;else if(i>0)break}
+ const wk=days.slice(7).reduce((a,k)=>a+stat(k).min,0),tot=Object.keys(S.done).reduce((a,k)=>a+stat(k).min,0),byC={};
+ Object.keys(S.done).forEach(k=>planFor(k).forEach(t=>{if((S.done[k]||{})[t.id])byC[t.c]=(byC[t.c]||0)+t.d}));const mx=Math.max(1,...Object.values(byC));
+ const ns=days.slice().reverse().filter(k=>S.notes[k]&&(S.notes[k].x||S.notes[k].f));
+ return`<h1>Progress</h1><div class="stats"><div class="stat"><b>${streak}</b><span class="mute">day streak (70%+)</span></div><div class="stat"><b>${fmt(wk)}</b><span class="mute">last 7 days</span></div><div class="stat"><b>${fmt(tot)}</b><span class="mute">all time</span></div></div>
+ <h2>Last 14 days</h2><div class="bars">${days.map(k=>`<div class="bar" title="${k}"><i style="height:${stat(k).pct*100}%"></i></div>`).join('')}</div>
+ <h2>Time by subject</h2>${S.subs.map(c=>`<div class="row sp"><span>${esc(c.name)}</span><span class="mute">${fmt(byC[c.id]||0)}</span></div><div class="pill" style="--c:${c.color}"><i style="width:${(byC[c.id]||0)/mx*100}%"></i></div>`).join('')}
+ <h2>Your notes</h2>${ns.map(k=>{const n=S.notes[k];return`<div class="note"><div class="mute">${parse(k).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}${n.f?' · focus '+n.f+'/5':''}</div>${esc(n.x||'')}</div>`}).join('')||'<p class="mute">Notes you write on the Today screen show up here.</p>'}`}
+function roadmap(){const done=S.road.filter(r=>r[2]).length;let last='';
+ return`<h1>Roadmap</h1><p class="mute">${done} of ${S.road.length} milestones finished</p>`+S.road.map((r,i)=>{const h=r[0]!==last?`<h2>${esc(r[0])}</h2>`:'';last=r[0];return h+`<label class="topic" style="margin:0;color:var(--ink);font-size:16px"><input type="checkbox" ${r[2]?'checked':''} onchange="S.road[${i}][2]=this.checked?1:0;save();render()"><span style="flex:1;${r[2]?'text-decoration:line-through;color:var(--mute)':''}">${esc(r[1])}</span><button type="button" class="ed" onclick="S.road.splice(${i},1);save();render()" aria-label="Remove">✕</button></label>`}).join('')+`<div class="row" style="margin-top:14px"><input id="nm" placeholder="Group" style="width:100px"><input id="nt" placeholder="New milestone"><button class="p" onclick="addTopic()">Add</button></div>`}
+function settings(){return`<h1>Settings</h1>
+ <h2>Your goal</h2><label>Goal name</label><input value="${esc(S.goal)}" onchange="S.goal=this.value;save()"><label>Exam or target date (optional)</label><input type="date" value="${S.exam}" onchange="S.exam=this.value;save()">
+ <h2>Subjects</h2>${S.subs.map((s,i)=>`<div class="row" style="margin:6px 0"><input type="color" value="${s.color}" onchange="S.subs[${i}].color=this.value;save()"><input value="${esc(s.name)}" onchange="S.subs[${i}].name=this.value;save()"><button class="ed" onclick="S.subs.splice(${i},1);save();render()" aria-label="Remove subject">✕</button></div>`).join('')}<button onclick="S.subs.push({id:uid(),name:'New subject',color:P[S.subs.length%8]});save();render()">+ Add subject</button>
+ <h2>Plans</h2><p class="mute">Use the crunch plan for holidays or full-time study stretches, and the regular plan for busy days. The crunch plan runs until:</p><input type="date" value="${S.end}" onchange="S.end=this.value;save();render()">
+ <h2>Reminders</h2><p class="mute">Alerts before each task, plus an evening nudge if tasks are unfinished. They work while the app is open or running in the background.</p>
+ <div class="row"><button class="p" onclick="toggleRemind()">${S.remind?'Turn reminders off':'Turn reminders on'}</button><span class="mute">${S.remind?'On':'Off'}</span></div>
+ <label>Remind me</label><select onchange="S.lead=+this.value;save()">${[0,5,10,15].map(n=>`<option value="${n}" ${S.lead===n?'selected':''}>${n?n+' minutes before':'At start time'}</option>`).join('')}</select>
+ <label>Evening nudge time</label><input type="time" value="${S.nudge}" onchange="S.nudge=this.value;save()">
+ <h2>Templates</h2><p class="mute">Switching replaces your tasks, subjects and roadmap. Your progress history stays.</p><select onchange="if(this.value&&confirm('Replace your current plan with this template?'))applyT(this.value);this.value=''"><option value="">Choose a template...</option>${Object.keys(TPL).map(k=>`<option value="${k}">${TPL[k].n}</option>`).join('')}</select>
+ <h2>Your data</h2><div class="row"><button onclick="exp()">Export backup</button><button onclick="$('#imp').click()">Import</button><button onclick="if(confirm('Delete everything?')){localStorage.removeItem('study.v2');location.reload()}">Reset</button></div><input type="file" id="imp" class="hide" accept=".json" onchange="imp(this.files[0])">
+ <p class="mute">Data is stored on this device. Export and import to move it between phone and laptop.</p>`}
+function render(){if(!S){$('#app').innerHTML=setup();$('#nav').innerHTML='';return}
+ $('#app').innerHTML={today,progress,roadmap,settings}[tab]();
+ $('#nav').innerHTML=[['today','Today'],['progress','Progress'],['roadmap','Roadmap'],['settings','Settings']].map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="tab='${k}';render()">${l}</button>`).join('')}
+function go(n){const d=parse(view);d.setDate(d.getDate()+n);view=key(d);render()}
+function tog(id){(S.done[view]=S.done[view]||{})[id]=!S.done[view][id];save();render()}
+function setF(n){const o=S.notes[view]=S.notes[view]||{};o.f=o.f===n?0:n;save();render()}
+function setN(v){(S.notes[view]=S.notes[view]||{}).x=v;save()}
+function addTopic(){const t=$('#nt').value.trim();if(!t)return;S.road.push([$('#nm').value.trim()||'Later',t,0]);save();render()}
+function edit(id){editing=id?pl(view).find(t=>t.id===id):null;const t=editing||{t:'18:00',d:60,n:'',c:S.subs[0]?S.subs[0].id:'',days:[0,1,2,3,4,5,6]};
+ $('#dt').textContent=editing?'Edit task':'New task';$('#fT').value=t.n;$('#fTm').value=t.t;$('#fD').value=t.d;
+ $('#fC').innerHTML=S.subs.map(c=>`<option value="${c.id}" ${c.id===t.c?'selected':''}>${esc(c.name)}</option>`).join('');
+ $('#fDays').innerHTML=DL.map((l,i)=>`<label><input type="checkbox" value="${i}" ${t.days.includes(i)?'checked':''}><span>${l}</span></label>`).join('');
+ $('#fDel').style.visibility=editing?'visible':'hidden';$('#dlg').showModal()}
+$('#f').addEventListener('submit',e=>{if(e.submitter&&e.submitter.value!=='ok')return;const days=[...document.querySelectorAll('#fDays input:checked')].map(x=>+x.value);
+ const v={n:$('#fT').value.trim(),t:$('#fTm').value,d:+$('#fD').value,c:$('#fC').value,days:days.length?days:[0,1,2,3,4,5,6]};
+ if(editing)Object.assign(editing,v);else pl(view).push({id:uid(),...v});save();render()});
+$('#fDel').onclick=()=>{const p=pl(view);p.splice(p.indexOf(editing),1);save();$('#dlg').close();render()};
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='study-backup.json';a.click()}
+function imp(f){if(!f)return;f.text().then(t=>{try{const x=JSON.parse(t);if(!x.plans||!x.subs)throw 0;S=x;save();render()}catch(e){alert('That file is not a valid backup.')}})}
+async function notify(title,body,tag){try{const r=await navigator.serviceWorker.getRegistration();if(r)return r.showNotification(title,{body,tag,icon:'icon.svg'});new Notification(title,{body,icon:'icon.svg'})}catch(e){}}
+async function toggleRemind(){if(!S.remind){if(!('Notification' in window)){alert('This browser does not support notifications. On iPhone, add the app to your Home Screen first.');return}
+ const p=await Notification.requestPermission();if(p!=='granted'){alert('Notifications are blocked. Allow them in your browser settings for this site.');return}S.remind=true;notify('Reminders are on','You will be reminded before tasks start.','t')}else S.remind=false;save();render()}
+function tick(){if(!S||!S.remind||!('Notification' in window)||Notification.permission!=='granted')return;const n=new Date(),k=key(n),m=n.getHours()*60+n.getMinutes(),dn=S.done[k]||{};
+ planFor(k).forEach(t=>{const[h,mm]=t.t.split(':').map(Number),s=h*60+mm-S.lead,id=k+t.id;if(!dn[t.id]&&m>=s&&m<s+10&&!S.seen[id]){S.seen[id]=1;notify((S.lead?'Starts soon: ':'Time to study: ')+t.n,t.d+' min · '+sub(t.c).name,id)}});
+ const[nh,nm]=S.nudge.split(':').map(Number),nid=k+'nudge';if(m>=nh*60+nm&&m<nh*60+nm+10&&!S.seen[nid]){S.seen[nid]=1;const left=planFor(k).filter(t=>!dn[t.id]).length;if(left)notify('Unfinished tasks',left+' task(s) left today. Finish strong.',nid)}
+ Object.keys(S.seen).slice(0,-200).forEach(x=>delete S.seen[x]);save()}
+setInterval(tick,20000);tick();
+setInterval(()=>{if(S&&tab==='today'&&view===key(new Date())&&!$('#dlg').open&&document.activeElement.tagName!=='TEXTAREA')render()},60000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+</script></body></html>
