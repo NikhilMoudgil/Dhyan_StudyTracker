@@ -207,8 +207,17 @@ const _pl={},PL=n=>{if(!CAPN)return null;try{return _pl[n]||(_pl[n]=Capacitor.re
 function hap(k){try{const H=PL('Haptics');if(H){if(k==='ok')H.notification({type:'SUCCESS'});else H.impact({style:k==='tap'?'MEDIUM':'LIGHT'})}else if(navigator.vibrate)navigator.vibrate(k==='ok'?[20,40,20]:k==='tap'?15:8)}catch(e){}}
 function sysBars(){const B=PL('SystemBars');if(!B)return;try{const t=document.documentElement.dataset.theme,dark=t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches);B.setStyle({style:dark?'DARK':'LIGHT'})}catch(e){}}
 const CH='dhyan-reminders',nid=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>1)||1};
-async function nativeSetup(){const LN=PL('LocalNotifications');if(!LN)return false;
- let p=await LN.checkPermissions();if(p.display!=='granted')p=await LN.requestPermissions();if(p.display!=='granted')return false;
+let NSTAT='';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function notifGranted(LN){try{const p=await LN.checkPermissions();NSTAT=p.display;return p.display==='granted'}catch(e){NSTAT='error: '+(e&&e.message||e);return false}}
+async function blockedAlert(){const AS=PL('AppSettings'),m='Notifications are blocked ('+NSTAT+').';
+ if(AS&&confirm(m+' Open Dhyan notification settings now? Turn on "Show notifications", then come back and try again.')){try{await AS.openNotificationSettings()}catch(e){}}
+ else if(!AS)alert(m+' Allow them in Android Settings > Apps > Dhyan > Notifications.')}
+async function nativeSetup(){const LN=PL('LocalNotifications');if(!LN){NSTAT='plugin missing';return false}
+ if(!await notifGranted(LN)){try{const r=await LN.requestPermissions();NSTAT=r.display}catch(e){NSTAT='error: '+(e&&e.message||e)}
+  if(NSTAT!=='granted'){await sleep(700);await notifGranted(LN)}
+  if(NSTAT!=='granted')return false}
+ try{const en=await LN.areEnabled();if(en&&en.value===false){NSTAT='allowed, but notifications are switched off for Dhyan in system settings';return false}}catch(e){}
  try{await LN.createChannel({id:CH,name:'Study reminders',description:'Reminders before each study task',importance:4,visibility:1,vibration:true,lights:true,lightColor:'#0f766e'})}catch(e){}
  try{await LN.registerActionTypes({types:[{id:'TASK',actions:[{id:'done',title:'Mark done'}]}]})}catch(e){}
  try{const x=await LN.checkExactNotificationSetting();if(x.exact_alarm!=='granted'&&!S.exactAsked){S.exactAsked=1;save();if(confirm('For reminders that arrive exactly on time, allow "Alarms & reminders" for Dhyan on the next screen.'))await LN.changeExactNotificationSetting()}}catch(e){}
@@ -227,7 +236,7 @@ async function sched(){const LN=PL('LocalNotifications');if(!LN||!S||!S.remind)r
   const list=[...M.values()].sort((a,b)=>a.schedule.at-b.schedule.at).slice(0,400);if(list.length)await LN.schedule({notifications:list})
  }catch(e){console.error('sched',e)}
  schedBusy=false;if(schedAgain){schedAgain=false;sched()}}
-async function testNotif(){const LN=PL('LocalNotifications');if(!LN)return;if(!await nativeSetup()){alert('Notifications are blocked. Allow them in Android Settings > Apps > Dhyan > Notifications.');return}
+async function testNotif(){const LN=PL('LocalNotifications');if(!LN)return;if(!await nativeSetup()){await blockedAlert();return}
  try{await LN.schedule({notifications:[{id:7,title:'Dhyan test',body:'Reminders work. You can close the app now.',schedule:{at:new Date(Date.now()+8000),allowWhileIdle:true},channelId:CH}]});alert('A test reminder will arrive in about 8 seconds. Close the app to see it work in the background.')}catch(e){alert('Could not schedule: '+(e&&e.message||e))}}
 function nativeInit(){const LN=PL('LocalNotifications'),AP=PL('App');
  if(LN){LN.addListener('localNotificationActionPerformed',a=>{const x=(a.notification&&a.notification.extra)||{};
@@ -251,7 +260,7 @@ function nativeInit(){const LN=PL('LocalNotifications'),AP=PL('App');
 async function notify(title,body,tag){try{const r=await navigator.serviceWorker.getRegistration();if(r)return r.showNotification(title,{body,tag,icon:'icon.svg'});new Notification(title,{body,icon:'icon.svg'})}catch(e){}}
 async function toggleRemind(){
  if(S.remind){S.remind=false;save();if(CAPN){try{const LN=PL('LocalNotifications'),pd=await LN.getPending();if(pd.notifications.length)await LN.cancel({notifications:pd.notifications.map(n=>({id:n.id}))})}catch(e){}}render();return}
- if(CAPN){if(!await nativeSetup()){alert('Notifications are blocked. Allow them in Android Settings > Apps > Dhyan > Notifications.');return}S.remind=true;save();sched();hap('ok');render();return}
+ if(CAPN){if(!await nativeSetup()){await blockedAlert();return}S.remind=true;save();sched();hap('ok');render();return}
  if(!('Notification' in window)){alert('This browser does not support notifications. On iPhone, add the app to your Home Screen first.');return}
  const p=await Notification.requestPermission();if(p!=='granted'){alert('Notifications are blocked. Allow them in your browser settings for this site.');return}S.remind=true;notify('Reminders are on','You will be reminded before tasks start.','t');save();render()}
 function tick(){if(CAPN||!S||!S.remind||!('Notification' in window)||Notification.permission!=='granted')return;const n=new Date(),k=key(n),m=n.getHours()*60+n.getMinutes(),dn=S.done[k]||{};
