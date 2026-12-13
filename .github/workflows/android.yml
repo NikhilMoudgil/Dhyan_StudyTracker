@@ -16,6 +16,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm install
+      - name: Generate app icons and splash
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#16379a' --splashBackgroundColor '#16379a' --splashBackgroundColorDark '#0b1f66'
       - run: npx cap sync android
       - name: Build debug APK
         working-directory: android

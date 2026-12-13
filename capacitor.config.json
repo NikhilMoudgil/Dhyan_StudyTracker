@@ -2,10 +2,10 @@
   "appId": "com.nikhil.dhyan",
   "appName": "Dhyan",
   "webDir": "www",
-  "android": { "backgroundColor": "#0f766e" },
+  "android": { "backgroundColor": "#16379a" },
   "plugins": {
-    "LocalNotifications": { "smallIcon": "ic_stat_dhyan", "iconColor": "#0f766e" },
-    "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 700, "launchFadeOutDuration": 300, "backgroundColor": "#0f766e", "showSpinner": false },
+    "LocalNotifications": { "smallIcon": "ic_stat_dhyan", "iconColor": "#16379a" },
+    "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 700, "launchFadeOutDuration": 300, "backgroundColor": "#16379a", "showSpinner": false },
     "SystemBars": { "insetsHandling": "css", "initialViewportFitValueHint": "cover" }
   }
 }
