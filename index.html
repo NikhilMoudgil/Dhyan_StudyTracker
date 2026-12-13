@@ -8,7 +8,7 @@
 <style>
 :root{--bg:#f5f6f2;--card:#fff;--ink:#17262b;--mute:#66767b;--line:#dfe4df;--acc:#0f766e;--accbg:#d9f0ec;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#10191c;--card:#182428;--ink:#e8efee;--mute:#8da0a4;--line:#27373b;--acc:#2dd4bf;--accbg:#143a38;color-scheme:dark}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Bricolage Grotesque',system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(70px + env(safe-area-inset-bottom))}
+:root[data-theme="light"]{--bg:#f5f6f2;--card:#fff;--ink:#17262b;--mute:#66767b;--line:#dfe4df;--acc:#0f766e;--accbg:#d9f0ec;color-scheme:light}:root[data-theme="dark"]{--bg:#10191c;--card:#182428;--ink:#e8efee;--mute:#8da0a4;--line:#27373b;--acc:#2dd4bf;--accbg:#143a38;color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Bricolage Grotesque',system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(70px + env(safe-area-inset-bottom))}
 main{max-width:680px;margin:0 auto;padding:16px}
 h1{font-size:28px;font-weight:800;margin:4px 0}h2{font-size:18px;margin:22px 0 8px}
 .mute{color:var(--mute);font-size:14px}.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}
@@ -47,8 +47,11 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}.hide{dis
 <label>Start time</label><input id="fTm" type="time" required>
 <label>Minutes</label><input id="fD" type="number" min="5" step="5" required>
 <label>Subject</label><select id="fC"></select>
+<label>Details (optional)</label><input id="fN" placeholder="Chapter, topic, link...">
 <label>Repeat on</label><div class="days" id="fDays"></div>
-<div class="row sp" style="margin-top:16px"><button type="button" id="fDel">Delete</button><div class="row"><button value="x">Cancel</button><button class="p" value="ok">Save</button></div></div>
+<label class="row" style="margin-top:12px;color:var(--ink)"><input id="fOnce" type="checkbox" style="width:20px"> Only on this date</label>
+<label class="row" style="color:var(--ink)"><input id="fR" type="checkbox" style="width:20px"> Send me a reminder</label>
+<div class="row sp" style="margin-top:16px"><div class="row"><button type="button" id="fDel">Delete</button><button type="button" id="fDup">Duplicate</button></div><div class="row"><button value="x">Cancel</button><button class="p" value="ok">Save</button></div></div>
 </form></dialog>
 <script>
 const P=['#3b82f6','#f59e0b','#10b981','#8b5cf6','#ec4899','#ef4444','#14b8a6','#64748b'],DL=['S','M','T','W','T','F','S'];
@@ -88,7 +91,8 @@ function applyT(k){const T=TPL[k],a=[0,1,2,3,4,5,6],mp=l=>l.map(x=>({id:uid(),t:
  if(S)Object.assign(S,n);else S=Object.assign(n,{done:{},notes:{},exam:'',end:T.e||key(f),remind:false,nudge:'21:30',lead:0,seen:{}});save();tab='today';render()}
 const sub=id=>S.subs.find(s=>s.id===id)||{name:'Other',color:'#64748b'};
 const isC=k=>k<=S.end,pl=k=>isC(k)?S.plans.crunch:S.plans.reg;
-const planFor=k=>pl(k).filter(t=>t.days.includes(parse(k).getDay())).sort((a,b)=>a.t.localeCompare(b.t));
+const tf=t=>{if(!S.h12)return t;const[h,m]=t.split(':').map(Number);return((h+11)%12+1)+':'+String(m).padStart(2,'0')+(h<12?' am':' pm')};
+const planFor=k=>pl(k).filter(t=>t.date?t.date===k:t.days.includes(parse(k).getDay())).sort((a,b)=>a.t.localeCompare(b.t));
 const stat=k=>{const p=planFor(k),dn=S.done[k]||{},x=p.filter(t=>dn[t.id]);return{n:p.length,k:x.length,min:x.reduce((a,t)=>a+t.d,0),pct:p.length?x.length/p.length:0}};
 let tab='today',view=key(new Date()),editing=null;
 const fmt=m=>(m/60).toFixed(1).replace('.0','')+'h';
@@ -99,7 +103,7 @@ function today(){const p=planFor(view),dn=S.done[view]||{},st=stat(view),isT=vie
  return`<div style="font-weight:800;color:var(--acc);font-size:14px;text-align:center">Dhyan</div><div class="row sp"><button onclick="go(-1)" aria-label="Previous day">‹</button><div style="text-align:center"><h1>${isT?'Today':d.toLocaleDateString('en-IN',{weekday:'long'})}</h1><div class="mute">${d.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})} · ${isC(view)?'crunch':'regular'} plan</div></div><button onclick="go(1)" aria-label="Next day">›</button></div>
  <div class="hero">${ring(st.pct)}<div><b style="font-size:20px">${st.k} of ${st.n} done</b><div class="mute">${fmt(st.min)} studied · ${fmt(p.reduce((a,t)=>a+t.d,0))} planned</div>${dl!==null&&dl>=0?`<div style="color:var(--acc);font-weight:600">${dl} days to ${esc(S.goal)}</div>`:''}${st.n&&st.k===st.n?'<div style="color:var(--acc);font-weight:600">Day complete. Nice work.</div>':''}</div></div>
  ${p.map(t=>{const[h,m]=t.t.split(':').map(Number),s=h*60+m,cur=isT&&nowM>=s&&nowM<s+t.d,e=s+t.d,end=String(Math.floor(e/60)%24).padStart(2,'0')+':'+String(e%60).padStart(2,'0'),sb=sub(t.c);
- return`<div class="task ${dn[t.id]?'done':''} ${cur?'now':''}" style="--c:${sb.color}"><button class="chk" onclick="tog('${t.id}')" aria-label="Mark done">${dn[t.id]?'✓':''}</button><div class="t"><div>${esc(t.n)}</div><div class="tm">${t.t}–${end} · ${t.d} min · ${esc(sb.name)}${cur?' · now':''}</div></div><button class="ed" onclick="edit('${t.id}')" aria-label="Edit task">✎</button></div>`}).join('')||'<p class="mute">Nothing planned for this day. Add a task or enjoy the rest.</p>'}
+ return`<div class="task ${dn[t.id]?'done':''} ${cur?'now':''}" style="--c:${sb.color}"><button class="chk" onclick="tog('${t.id}')" aria-label="Mark done">${dn[t.id]?'✓':''}</button><div class="t"><div>${esc(t.n)}</div>${t.x?`<div class="mute" style="font-size:13px">${esc(t.x)}</div>`:''}<div class="tm">${tf(t.t)}–${tf(end)} · ${t.d} min · ${esc(sb.name)}${cur?' · now':''}</div></div><button class="ed" onclick="edit('${t.id}')" aria-label="Edit task">✎</button></div>`}).join('')||'<p class="mute">Nothing planned for this day. Add a task or enjoy the rest.</p>'}
  <div class="row" style="margin-top:12px"><button class="p" onclick="edit()">+ Add task</button>${isT?'':'<button onclick="view=key(new Date());render()">Back to today</button>'}</div>
  <h2>How did the day go?</h2><div class="row foc" style="margin-bottom:8px">${[1,2,3,4,5].map(n=>`<button class="${nt.f===n?'on':''}" onclick="setF(${n})" aria-label="Focus ${n} of 5">${n}</button>`).join('')}</div><div class="mute" style="margin-bottom:6px">Focus rating, 1 (scattered) to 5 (locked in)</div>
  <textarea placeholder="What did you learn? What was hard? What's next?" onchange="setN(this.value)">${esc(nt.x||'')}</textarea>`}
@@ -107,17 +111,20 @@ function progress(){const days=[];for(let i=13;i>=0;i--){const d=new Date();d.se
  let streak=0;for(let i=0;i<400;i++){const d=new Date();d.setDate(d.getDate()-i);const s=stat(key(d));if(s.n&&s.pct>=.7)streak++;else if(i>0)break}
  const wk=days.slice(7).reduce((a,k)=>a+stat(k).min,0),tot=Object.keys(S.done).reduce((a,k)=>a+stat(k).min,0),byC={};
  Object.keys(S.done).forEach(k=>planFor(k).forEach(t=>{if((S.done[k]||{})[t.id])byC[t.c]=(byC[t.c]||0)+t.d}));const mx=Math.max(1,...Object.values(byC));
+ const w7={};days.slice(7).forEach(k=>planFor(k).forEach(t=>{if((S.done[k]||{})[t.id])w7[t.c]=(w7[t.c]||0)+t.d}));
  const ns=days.slice().reverse().filter(k=>S.notes[k]&&(S.notes[k].x||S.notes[k].f));
  return`<h1>Progress</h1><div class="stats"><div class="stat"><b>${streak}</b><span class="mute">day streak (70%+)</span></div><div class="stat"><b>${fmt(wk)}</b><span class="mute">last 7 days</span></div><div class="stat"><b>${fmt(tot)}</b><span class="mute">all time</span></div></div>
  <h2>Last 14 days</h2><div class="bars">${days.map(k=>`<div class="bar" title="${k}"><i style="height:${stat(k).pct*100}%"></i></div>`).join('')}</div>
+ ${S.subs.some(s=>s.goal)?`<h2>This week vs goal</h2>`+S.subs.filter(s=>s.goal).map(c=>`<div class="row sp"><span>${esc(c.name)}</span><span class="mute">${fmt(w7[c.id]||0)} of ${c.goal}h</span></div><div class="pill" style="--c:${c.color}"><i style="width:${Math.min(100,(w7[c.id]||0)/(c.goal*60)*100)}%"></i></div>`).join(''):''}
  <h2>Time by subject</h2>${S.subs.map(c=>`<div class="row sp"><span>${esc(c.name)}</span><span class="mute">${fmt(byC[c.id]||0)}</span></div><div class="pill" style="--c:${c.color}"><i style="width:${(byC[c.id]||0)/mx*100}%"></i></div>`).join('')}
  <h2>Your notes</h2>${ns.map(k=>{const n=S.notes[k];return`<div class="note"><div class="mute">${parse(k).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}${n.f?' · focus '+n.f+'/5':''}</div>${esc(n.x||'')}</div>`}).join('')||'<p class="mute">Notes you write on the Today screen show up here.</p>'}`}
 function roadmap(){const done=S.road.filter(r=>r[2]).length;let last='';
  return`<h1>Roadmap</h1><p class="mute">${done} of ${S.road.length} milestones finished</p>`+S.road.map((r,i)=>{const h=r[0]!==last?`<h2>${esc(r[0])}</h2>`:'';last=r[0];return h+`<label class="topic" style="margin:0;color:var(--ink);font-size:16px"><input type="checkbox" ${r[2]?'checked':''} onchange="S.road[${i}][2]=this.checked?1:0;save();render()"><span style="flex:1;${r[2]?'text-decoration:line-through;color:var(--mute)':''}">${esc(r[1])}</span><button type="button" class="ed" onclick="S.road.splice(${i},1);save();render()" aria-label="Remove">✕</button></label>`}).join('')+`<div class="row" style="margin-top:14px"><input id="nm" placeholder="Group" style="width:100px"><input id="nt" placeholder="New milestone"><button class="p" onclick="addTopic()">Add</button></div>`}
 function settings(){return`<h1>Settings</h1>
  <h2>Your goal</h2><label>Goal name</label><input value="${esc(S.goal)}" onchange="S.goal=this.value;save()"><label>Exam or target date (optional)</label><input type="date" value="${S.exam}" onchange="S.exam=this.value;save()">
- <h2>Subjects</h2>${S.subs.map((s,i)=>`<div class="row" style="margin:6px 0"><input type="color" value="${s.color}" onchange="S.subs[${i}].color=this.value;save()"><input value="${esc(s.name)}" onchange="S.subs[${i}].name=this.value;save()"><button class="ed" onclick="S.subs.splice(${i},1);save();render()" aria-label="Remove subject">✕</button></div>`).join('')}<button onclick="S.subs.push({id:uid(),name:'New subject',color:P[S.subs.length%8]});save();render()">+ Add subject</button>
+ <h2>Subjects</h2><p class="mute">The number box sets a weekly goal in hours, shown on the Progress screen.</p>${S.subs.map((s,i)=>`<div class="row" style="margin:6px 0"><input type="color" value="${s.color}" onchange="S.subs[${i}].color=this.value;save()"><input value="${esc(s.name)}" onchange="S.subs[${i}].name=this.value;save()"><input type="number" min="0" step="1" value="${s.goal||''}" placeholder="h/wk" title="Weekly goal in hours" style="width:78px;flex:none" onchange="S.subs[${i}].goal=+this.value;save()"><button class="ed" onclick="S.subs.splice(${i},1);save();render()" aria-label="Remove subject">✕</button></div>`).join('')}<button onclick="S.subs.push({id:uid(),name:'New subject',color:P[S.subs.length%8]});save();render()">+ Add subject</button>
  <h2>Plans</h2><p class="mute">Use the crunch plan for holidays or full-time study stretches, and the regular plan for busy days. The crunch plan runs until:</p><input type="date" value="${S.end}" onchange="S.end=this.value;save();render()">
+ <h2>Appearance</h2><label>Theme</label><select onchange="S.theme=this.value;save();render()">${[['auto','Match my device'],['light','Light'],['dark','Dark']].map(([v,l])=>`<option value="${v}" ${(S.theme||'auto')===v?'selected':''}>${l}</option>`).join('')}</select><label>Accent color</label><div class="row"><input type="color" value="${S.accent||'#0f766e'}" onchange="S.accent=this.value;save();render()" style="width:60px"><button onclick="S.accent='';save();render()">Reset</button></div><label>Time format</label><select onchange="S.h12=this.value==='1';save();render()"><option value="0" ${S.h12?'':'selected'}>24-hour</option><option value="1" ${S.h12?'selected':''}>12-hour (am/pm)</option></select>
  <h2>Reminders</h2><p class="mute">Alerts before each task, plus an evening nudge if tasks are unfinished. They work while the app is open or running in the background.</p>
  <div class="row"><button class="p" onclick="toggleRemind()">${S.remind?'Turn reminders off':'Turn reminders on'}</button><span class="mute">${S.remind?'On':'Off'}</span></div>
  <label>Remind me</label><select onchange="S.lead=+this.value;save()">${[0,5,10,15].map(n=>`<option value="${n}" ${S.lead===n?'selected':''}>${n?n+' minutes before':'At start time'}</option>`).join('')}</select>
@@ -125,7 +132,8 @@ function settings(){return`<h1>Settings</h1>
  <h2>Templates</h2><p class="mute">Switching replaces your tasks, subjects and roadmap. Your progress history stays.</p><select onchange="if(this.value&&confirm('Replace your current plan with this template?'))applyT(this.value);this.value=''"><option value="">Choose a template...</option>${Object.keys(TPL).map(k=>`<option value="${k}">${TPL[k].n}</option>`).join('')}</select>
  <h2>Your data</h2><div class="row"><button onclick="exp()">Export backup</button><button onclick="$('#imp').click()">Import</button><button onclick="if(confirm('Delete everything?')){localStorage.removeItem('study.v2');location.reload()}">Reset</button></div><input type="file" id="imp" class="hide" accept=".json" onchange="imp(this.files[0])">
  <p class="mute">Data is stored on this device. Export and import to move it between phone and laptop.</p>`}
-function render(){if(!S){$('#app').innerHTML=setup();$('#nav').innerHTML='';return}
+function applyLook(){if(!S)return;const r=document.documentElement,t=S.theme||'auto';if(t==='auto')r.removeAttribute('data-theme');else r.dataset.theme=t;if(S.accent){r.style.setProperty('--acc',S.accent);r.style.setProperty('--accbg','color-mix(in srgb,'+S.accent+' 18%,var(--card))')}else{r.style.removeProperty('--acc');r.style.removeProperty('--accbg')}}
+function render(){applyLook();if(!S){$('#app').innerHTML=setup();$('#nav').innerHTML='';return}
  $('#app').innerHTML={today,progress,roadmap,settings}[tab]();
  $('#nav').innerHTML=[['today','Today'],['progress','Progress'],['roadmap','Roadmap'],['settings','Settings']].map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="tab='${k}';render()">${l}</button>`).join('')}
 function go(n){const d=parse(view);d.setDate(d.getDate()+n);view=key(d);render()}
@@ -137,10 +145,12 @@ function edit(id){editing=id?pl(view).find(t=>t.id===id):null;const t=editing||{
  $('#dt').textContent=editing?'Edit task':'New task';$('#fT').value=t.n;$('#fTm').value=t.t;$('#fD').value=t.d;
  $('#fC').innerHTML=S.subs.map(c=>`<option value="${c.id}" ${c.id===t.c?'selected':''}>${esc(c.name)}</option>`).join('');
  $('#fDays').innerHTML=DL.map((l,i)=>`<label><input type="checkbox" value="${i}" ${t.days.includes(i)?'checked':''}><span>${l}</span></label>`).join('');
+ $('#fN').value=t.x||'';$('#fOnce').checked=!!t.date;$('#fR').checked=t.r!==false;$('#fDup').style.display=editing?'':'none';
  $('#fDel').style.visibility=editing?'visible':'hidden';$('#dlg').showModal()}
 $('#f').addEventListener('submit',e=>{if(e.submitter&&e.submitter.value!=='ok')return;const days=[...document.querySelectorAll('#fDays input:checked')].map(x=>+x.value);
- const v={n:$('#fT').value.trim(),t:$('#fTm').value,d:+$('#fD').value,c:$('#fC').value,days:days.length?days:[0,1,2,3,4,5,6]};
+ const v={n:$('#fT').value.trim(),t:$('#fTm').value,d:+$('#fD').value,c:$('#fC').value,days:days.length?days:[0,1,2,3,4,5,6],x:$('#fN').value.trim(),r:$('#fR').checked,date:$('#fOnce').checked?((editing&&editing.date)||view):undefined};
  if(editing)Object.assign(editing,v);else pl(view).push({id:uid(),...v});save();render()});
+$('#fDup').onclick=()=>{pl(view).push({...editing,id:uid(),n:editing.n+' (copy)'});save();$('#dlg').close();render()};
 $('#fDel').onclick=()=>{const p=pl(view);p.splice(p.indexOf(editing),1);save();$('#dlg').close();render()};
 function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='study-backup.json';a.click()}
 function imp(f){if(!f)return;f.text().then(t=>{try{const x=JSON.parse(t);if(!x.plans||!x.subs)throw 0;S=x;save();render()}catch(e){alert('That file is not a valid backup.')}})}
@@ -148,7 +158,7 @@ async function notify(title,body,tag){try{const r=await navigator.serviceWorker.
 async function toggleRemind(){if(!S.remind){if(!('Notification' in window)){alert('This browser does not support notifications. On iPhone, add the app to your Home Screen first.');return}
  const p=await Notification.requestPermission();if(p!=='granted'){alert('Notifications are blocked. Allow them in your browser settings for this site.');return}S.remind=true;notify('Reminders are on','You will be reminded before tasks start.','t')}else S.remind=false;save();render()}
 function tick(){if(!S||!S.remind||!('Notification' in window)||Notification.permission!=='granted')return;const n=new Date(),k=key(n),m=n.getHours()*60+n.getMinutes(),dn=S.done[k]||{};
- planFor(k).forEach(t=>{const[h,mm]=t.t.split(':').map(Number),s=h*60+mm-S.lead,id=k+t.id;if(!dn[t.id]&&m>=s&&m<s+10&&!S.seen[id]){S.seen[id]=1;notify((S.lead?'Starts soon: ':'Time to study: ')+t.n,t.d+' min · '+sub(t.c).name,id)}});
+ planFor(k).forEach(t=>{const[h,mm]=t.t.split(':').map(Number),s=h*60+mm-S.lead,id=k+t.id;if(t.r!==false&&!dn[t.id]&&m>=s&&m<s+10&&!S.seen[id]){S.seen[id]=1;notify((S.lead?'Starts soon: ':'Time to study: ')+t.n,t.d+' min · '+sub(t.c).name,id)}});
  const[nh,nm]=S.nudge.split(':').map(Number),nid=k+'nudge';if(m>=nh*60+nm&&m<nh*60+nm+10&&!S.seen[nid]){S.seen[nid]=1;const left=planFor(k).filter(t=>!dn[t.id]).length;if(left)notify('Unfinished tasks',left+' task(s) left today. Finish strong.',nid)}
  Object.keys(S.seen).slice(0,-200).forEach(x=>delete S.seen[x]);save()}
 setInterval(tick,20000);tick();
